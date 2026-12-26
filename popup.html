@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NoScroll</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 300px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #0f1220;
+    color: #eef0ff;
+    padding: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .brand img { width: 34px; height: 34px; }
+  .brand h1 { font-size: 20px; letter-spacing: .2px; }
+  .tagline { color: #9aa3c7; font-size: 12.5px; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+  h2 { font-size: 16px; margin-bottom: 6px; }
+  .note { color: #9aa3c7; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px; }
+  input[type="password"] {
+    width: 100%; padding: 11px 12px; margin-bottom: 10px;
+    border-radius: 12px; border: 1px solid #2a3054;
+    background: #1a1f38; color: #eef0ff; font-size: 14px; outline: none;
+  }
+  input[type="password"]:focus { border-color: #3b82f6; }
+  .error { color: #f58e6e; font-size: 12.5px; min-height: 16px; margin-bottom: 4px; }
+  .success { color: #7ee2a8; font-size: 12.5px; min-height: 16px; margin-top: 8px; }
+  .stats { display: flex; gap: 10px; margin-bottom: 16px; }
+  .stat {
+    flex: 1; background: #1a1f38; border: 1px solid #2a3054;
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .stat b { display: block; font-size: 22px; color: #6ea8ff; }
+  .stat span { font-size: 11px; color: #9aa3c7; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 2px; border-top: 1px solid #232947; font-size: 14px;
+  }
+  .row small { display: block; color: #9aa3c7; font-size: 11.5px; margin-top: 2px; }
+  .switch { position: relative; width: 44px; height: 24px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: #333a63; cursor: pointer; transition: .2s;
+  }
+  .track::after {
+    content: ""; position: absolute; width: 18px; height: 18px;
+    left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .2s;
+  }
+  .switch input:checked + .track { background: #3b82f6; }
+  .switch input:checked + .track::after { transform: translateX(20px); }
+  button {
+    width: 100%; margin-top: 12px; padding: 11px; border: 0;
+    border-radius: 12px; background: #232947; color: #eef0ff;
+    font-size: 13.5px; cursor: pointer;
+  }
+  button:hover { background: #2a3054; }
+  button.primary { background: #3b82f6; color: #fff; }
+  button.primary:hover { background: #2f6fd6; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  #status { text-align: center; color: #f5b86e; font-size: 12.5px; margin-top: 10px; min-height: 16px; }
+  #changeView { margin-top: 14px; border-top: 1px solid #232947; padding-top: 14px; }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img src="icons/icon48.png" alt="">
+    <h1>NoScroll</h1>
+  </div>
+  <p class="tagline">Shorts &amp; Reels blocked. Brain back.</p>
+
+  <!-- First run: create the password -->
+  <section id="setupView" class="hidden">
+    <h2>Set a password</h2>
+    <p class="note">
+      From now on, NoScroll asks for this password every time you open it,
+      before you can pause or unblock anything. Pick something long enough
+      that typing it makes you stop and think. Don't share it with anyone,
+      and don't forget it — there is no reset button.
+    </p>
+    <input type="password" id="newPassword" placeholder="New password (min. 6 characters)" autocomplete="new-password">
+    <input type="password" id="confirmPassword" placeholder="Type it again" autocomplete="new-password">
+    <p class="error" id="setupError"></p>
+    <button class="primary" id="setupBtn">Set password &amp; lock</button>
+  </section>
+
+  <!-- Every open after that: unlock -->
+  <section id="lockView" class="hidden">
+    <h2>Locked</h2>
+    <p class="note">Enter your password to change blocking settings.</p>
+    <input type="password" id="unlockPassword" placeholder="Password" autocomplete="current-password">
+    <p class="error" id="lockError"></p>
+    <button class="primary" id="unlockBtn">Unlock</button>
+  </section>
+
+  <!-- Unlocked settings -->
+  <section id="mainView" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="today">0</b><span>blocked today</span></div>
+      <div class="stat"><b id="total">0</b><span>blocked total</span></div>
+    </div>
+
+    <div class="row">
+      <div>Blocking<small>Master switch</small></div>
+      <label class="switch"><input type="checkbox" id="enabled"><span class="track"></span></label>
+    </div>
+    <div class="row">
+      <div>YouTube Shorts</div>
+      <label class="switch"><input type="checkbox" id="youtube"><span class="track"></span></label>
+    </div>
+    <div class="row">
+      <div>Instagram Reels</div>
+      <label class="switch"><input type="checkbox" id="instagram"><span class="track"></span></label>
+    </div>
+    <div class="row">
+      <div>Facebook Reels</div>
+      <label class="switch"><input type="checkbox" id="facebook"><span class="track"></span></label>
+    </div>
+
+    <button id="pauseBtn">Pause blocking for 5 minutes</button>
+    <p id="status"></p>
+    <button id="changeToggleBtn">Change password</button>
+
+    <div id="changeView" class="hidden">
+      <input type="password" id="changeNew" placeholder="New password (min. 6 characters)" autocomplete="new-password">
+      <input type="password" id="changeConfirm" placeholder="Type it again" autocomplete="new-password">
+      <p class="error" id="changeError"></p>
+      <button class="primary" id="changeBtn">Save new password</button>
+      <p class="success" id="changeSuccess"></p>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
